@@ -184,6 +184,7 @@ fun FitTrackNavGraph(settings: SettingsUiState, onSelectTheme: (ThemeMode) -> Un
                 } else {
                     val catalogViewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory)
                     val catalogState by catalogViewModel.state.collectAsStateWithLifecycle()
+                    val catalogAction by plansViewModel.action.collectAsStateWithLifecycle()
                     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
                     ExerciseCatalogScreen(
                         state = catalogState,
@@ -198,15 +199,14 @@ fun FitTrackNavGraph(settings: SettingsUiState, onSelectTheme: (ThemeMode) -> Un
                     if (selected != null) {
                         AddExerciseDialog(
                             exercises = listOf(selected.toWorkoutExercise()),
+                            action = catalogAction,
                             onDismiss = { selectedId = null },
                             allowSelection = false,
                             onSave = { _, sets, reps, weight ->
-                                val saved = plansViewModel.addCatalogExercise(planId, selected, sets, reps, weight)
-                                if (saved) {
+                                plansViewModel.addCatalogExercise(planId, selected, sets, reps, weight) {
                                     selectedId = null
                                     goBack()
                                 }
-                                saved
                             }
                         )
                     }
