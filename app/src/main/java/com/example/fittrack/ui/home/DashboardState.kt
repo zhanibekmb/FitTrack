@@ -11,6 +11,7 @@ internal fun dashboardState(
 ): HomeUiState {
     val finished = sessions.filter { it.isFinished }
     return HomeUiState(
+        today = today, scheduledDays = plans.map { it.dayOfWeek }.toSet(),
         totalPlans = plans.size,
         completedWorkouts = finished.size,
         totalVolumeKg = finished.sumOf { it.totalVolumeKg() },

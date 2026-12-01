@@ -4,8 +4,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import com.example.fittrack.ui.components.ScreenHeading
+import com.example.fittrack.ui.components.DayBadge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,29 +34,44 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
     val plans = data.plans
     var query by rememberSaveable { mutableStateOf("") }
     val visiblePlans = plans.filter { it.name.contains(query.trim(), ignoreCase = true) }
-    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Button(onClick = onCreatePlan, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.create_plan)) } }
-        item {
-            OutlinedTextField(value = query, onValueChange = { query = it },
-                label = { Text(stringResource(R.string.search_plans)) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                trailingIcon = if (query.isNotEmpty()) {{
-                    TextButton(onClick = { query = "" }) { Text(stringResource(R.string.clear_search)) }
-                }} else null)
-        }
-        if (plans.isEmpty()) item {
-            EmptyState(stringResource(R.string.no_plans), stringResource(R.string.create_plan))
-        } else if (visiblePlans.isEmpty()) item { Text(stringResource(R.string.no_matching_plans)) }
-        items(visiblePlans, key = { it.id }) { plan ->
-            Card(onClick = { onOpenPlan(plan.id) }, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(plan.name, style = MaterialTheme.typography.titleLarge)
-                    Text(dayName(plan.dayOfWeek), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(pluralStringResource(R.plurals.plans_exercise_count, plan.exercises.size, plan.exercises.size),
-                        style = MaterialTheme.typography.bodyMedium)
+    Box(Modifier.fillMaxSize().imePadding()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item { ScreenHeading("Make room for progress", "Your", "plans.") }
+            item {
+                OutlinedTextField(value = query, onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.search_plans)) }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = if (query.isNotEmpty()) {{ IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Outlined.Close, stringResource(R.string.clear_search)) }
+                    }} else null)
+            }
+            item { AnimatedVisibility(visible = plans.isEmpty()) {
+                EmptyState(stringResource(R.string.no_plans), "Build a routine that works for you.")
+            } }
+            if (plans.isNotEmpty() && visiblePlans.isEmpty()) item {
+                EmptyState(stringResource(R.string.no_matching_plans), "Try a different plan name.", Icons.Outlined.Search)
+            }
+            itemsIndexed(visiblePlans, key = { _, plan -> plan.id }) { index, plan ->
+                Card(onClick = { onOpenPlan(plan.id) }, modifier = Modifier.fillMaxWidth().animateItem(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text("%02d".format(index + 1), style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.tertiary)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(plan.name, style = MaterialTheme.typography.titleMedium)
+                            Text(pluralStringResource(R.plurals.plans_exercise_count, plan.exercises.size, plan.exercises.size),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        DayBadge(dayName(plan.dayOfWeek))
+                    }
                 }
             }
+        }
+        FloatingActionButton(onClick = onCreatePlan, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).size(56.dp)
+            .testTag("create_plan_fab"), containerColor = MaterialTheme.colorScheme.primary) {
+            Icon(Icons.Outlined.Add, stringResource(R.string.create_plan))
         }
     }
 }
@@ -79,6 +101,7 @@ fun PlanFormScreen(
     var dayMenuOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ScreenHeading("Build your routine", if (plan == null) "New plan." else "Edit plan.")
         if (action.failed) Text(stringResource(R.string.storage_save_failed), color = MaterialTheme.colorScheme.error)
         OutlinedTextField(value = name, onValueChange = {
                 name = it

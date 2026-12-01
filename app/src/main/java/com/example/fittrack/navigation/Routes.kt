@@ -4,6 +4,7 @@ import android.net.Uri
 
 object Routes {
     const val HOME = "home"
+    const val EXERCISE_LIBRARY = "exercises"
     const val SETTINGS = "settings"
     const val PLANS = "plans"
     const val HISTORY = "history"

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.fittrack.ui.plans
 
 import androidx.compose.foundation.layout.*
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.fittrack.ui.components.ScreenHeading
 import com.example.fittrack.R
 import com.example.fittrack.data.model.Exercise
 import com.example.fittrack.data.model.PlannedExercise
@@ -42,11 +45,11 @@ fun PlanDetailScreen(
         if (action.failed) item { Text(stringResource(R.string.storage_save_failed), color = MaterialTheme.colorScheme.error) }
         if (plan == null) item { Text(stringResource(R.string.invalid_plan)) }
         else {
-            item { Text(plan.name, style = MaterialTheme.typography.headlineMedium) }
+            item { ScreenHeading(dayName(plan.dayOfWeek) + " · Workout plan", plan.name) }
             item { Text(stringResource(R.string.training_day, dayName(plan.dayOfWeek)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (plan.exercises.isEmpty()) item { Text(stringResource(R.string.no_plan_exercises)) }
             item {
-                Button(onClick = onStartWorkout, enabled = plan.exercises.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onStartWorkout, enabled = plan.exercises.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.start_workout))
                 }
                 if (plan.exercises.isEmpty()) Text(stringResource(R.string.empty_plan_hint), style = MaterialTheme.typography.bodyMedium)
@@ -62,12 +65,12 @@ fun PlanDetailScreen(
             }
             itemsIndexed(plan.exercises) { index, planned ->
                 val exercise = exercises.firstOrNull { it.id == planned.exerciseId }
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(exercise?.name ?: stringResource(R.string.exercise_unavailable), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.exercise_target, planned.targetSets, planned.targetReps, planned.targetWeightKg),
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row {
+                        FlowRow {
                             TextButton(onClick = { editingIndex = index; showAdd = true }, enabled = !hasActiveWorkout && !action.saving) {
                                 Text(stringResource(R.string.edit_exercise))
                             }

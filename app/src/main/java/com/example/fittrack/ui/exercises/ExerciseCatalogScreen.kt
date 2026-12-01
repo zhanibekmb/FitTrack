@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
+import com.example.fittrack.ui.components.ScreenHeading
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,10 +46,14 @@ fun ExerciseCatalogScreen(
     onSelectMuscle: (Int?) -> Unit,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
-    onSelectExercise: (CatalogExercise) -> Unit
+    onSelectExercise: (CatalogExercise) -> Unit,
+    selectionMode: Boolean = true
 ) {
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxSize().imePadding()) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+            ScreenHeading("Find your next movement", "Exercise library.")
+        }
         OutlinedTextField(
             value = state.query,
             onValueChange = onSearch,
@@ -81,19 +88,21 @@ fun ExerciseCatalogScreen(
             is ExerciseCatalogContent.Error -> CatalogStatus(Modifier.weight(1f)) {
                 CatalogError(content.problem, onRetry)
             }
-            is ExerciseCatalogContent.Success -> LazyColumn(
+            is ExerciseCatalogContent.Success -> LazyVerticalGrid(
+                columns = GridCells.Adaptive(148.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(content.exercises, key = { it.id }) { exercise ->
-                    ExerciseCatalogItem(exercise) {
+                    ExerciseCatalogItem(exercise, selectionMode = selectionMode) {
                         focus.clearFocus()
                         onSelectExercise(exercise)
                     }
                 }
                 if (content.hasMore) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         CatalogStatus(Modifier) {
                             when {
                                 content.loadingMore -> CatalogLoading()

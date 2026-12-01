@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -35,35 +38,21 @@ import com.example.fittrack.data.model.CatalogCredit
 import com.example.fittrack.data.model.CatalogExercise
 
 @Composable
-internal fun ExerciseCatalogItem(exercise: CatalogExercise, onSelect: () -> Unit) {
+internal fun ExerciseCatalogItem(exercise: CatalogExercise, selectionMode: Boolean = true, onSelect: () -> Unit) {
     var showCredits by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ExerciseThumbnail(exercise)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(exercise.name, style = MaterialTheme.typography.titleMedium)
-                    val muscleGroup = exercise.muscleGroup
-                        ?: stringResource(R.string.exercise_catalog_unknown_muscles)
-                    Text(muscleGroup, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (exercise.equipment.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.exercise_catalog_equipment, exercise.equipment.joinToString()),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
+            ExerciseThumbnail(exercise)
+            Text(exercise.name, style = MaterialTheme.typography.titleMedium)
+            Text(exercise.muscleGroup ?: stringResource(R.string.exercise_catalog_unknown_muscles),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (exercise.equipment.isNotEmpty()) Text(exercise.equipment.joinToString(),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = onSelect, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(if (selectionMode) stringResource(R.string.exercise_catalog_select) else "Details")
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { showCredits = true }) {
-                    Text(stringResource(R.string.exercise_catalog_credits))
-                }
-                Button(onClick = onSelect) {
-                    Text(stringResource(R.string.exercise_catalog_select))
-                }
+            TextButton(onClick = { showCredits = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.exercise_catalog_credits))
             }
         }
     }
@@ -110,7 +99,7 @@ private fun ExerciseThumbnail(exercise: CatalogExercise) {
         onError = { loaded = false },
         contentScale = ContentScale.Fit,
         modifier = Modifier
-            .size(76.dp)
+            .fillMaxWidth().aspectRatio(1.3f)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     )
