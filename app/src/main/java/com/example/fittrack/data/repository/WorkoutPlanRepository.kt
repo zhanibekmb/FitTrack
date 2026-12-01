@@ -38,11 +38,8 @@ class WorkoutPlanRepository(private val database: FitTrackDatabase) : WorkoutSto
                         CompletedSet(it.exerciseId, it.setNumber, it.weightKg, it.reps)
                     }, row.session.planName)
             },
-            DemoData.exercises + plans.getCatalogExercises().map { row ->
-                val equipment = JSONArray(row.equipmentJson)
-                Exercise(row.id, row.name, row.muscleGroup,
-                    List(equipment.length()) { equipment.getString(it) })
-            }.filterNot { cached -> DemoData.exercises.any { it.id == cached.id } }
+            DemoData.exercises + plans.getCatalogExercises().map { it.toExercise() }
+                .filterNot { cached -> DemoData.exercises.any { it.id == cached.id } }
         )
     }
 
@@ -53,17 +50,52 @@ class WorkoutPlanRepository(private val database: FitTrackDatabase) : WorkoutSto
                 it.targetWeightKg.isFinite() && it.targetWeightKg >= 0
         })
         database.withTransaction {
-            importedExercise?.let {
-                plans.cacheExercise(CatalogExerciseEntity(it.id, it.name, it.muscleGroup,
-                    JSONArray(it.equipment).toString()))
-            }
+            importedExercise?.let { plans.cacheExercise(it.toCatalogEntity()) }
             val position = plans.getPosition(plan.id) ?: plans.nextPosition()
-            plans.savePlan(WorkoutPlanEntity(plan.id, plan.name, plan.dayOfWeek, position),
-            plan.exercises.mapIndexed { index, exercise ->
-                PlannedExerciseEntity(plan.id, index, exercise.exerciseId,
-                    exercise.targetSets, exercise.targetReps, exercise.targetWeightKg)
-            })
+            plans.savePlan(plan.toPlanEntity(position), plan.toPlannedEntities())
         }
+    }
+
+    override suspend fun importPlans(
+        plans: List<WorkoutPlan>,
+        exerciseMetadata: List<Exercise>
+    ): StoredWorkouts = database.withTransaction {
+        val dao = this@WorkoutPlanRepository.plans
+        val known = dao.getCatalogExercises().associate { it.id to it.toExercise() } +
+            DemoData.exercises.associateBy { it.id }
+        if (exerciseMetadata.any { exercise ->
+                known[exercise.id]?.let { it != exercise } == true
+            }
+        ) {
+            throw ExerciseMetadataConflictException()
+        }
+        for (exercise in exerciseMetadata) {
+            if (exercise.id !in known) dao.cacheExercise(exercise.toCatalogEntity())
+        }
+
+        val firstPosition = dao.nextPosition()
+        plans.forEachIndexed { index, plan ->
+            dao.insertPlan(plan.toPlanEntity(firstPosition + index))
+            dao.insertExercises(plan.toPlannedEntities())
+        }
+        // Return the snapshot from the same transaction so a failed read also rolls back the import.
+        read()
+    }
+
+    private fun WorkoutPlan.toPlanEntity(position: Int) =
+        WorkoutPlanEntity(id, name, dayOfWeek, position)
+
+    private fun WorkoutPlan.toPlannedEntities() = exercises.mapIndexed { index, exercise ->
+        PlannedExerciseEntity(id, index, exercise.exerciseId,
+            exercise.targetSets, exercise.targetReps, exercise.targetWeightKg)
+    }
+
+    private fun Exercise.toCatalogEntity() =
+        CatalogExerciseEntity(id, name, muscleGroup, JSONArray(equipment).toString())
+
+    private fun CatalogExerciseEntity.toExercise(): Exercise {
+        val equipment = JSONArray(equipmentJson)
+        return Exercise(id, name, muscleGroup, List(equipment.length()) { equipment.getString(it) })
     }
 
     override suspend fun deletePlan(planId: String) { plans.deletePlan(planId) }

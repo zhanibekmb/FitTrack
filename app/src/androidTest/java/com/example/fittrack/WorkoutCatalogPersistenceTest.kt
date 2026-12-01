@@ -1,6 +1,7 @@
 package com.example.fittrack
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,7 +23,8 @@ class WorkoutCatalogPersistenceTest {
     private val name = "catalog-${UUID.randomUUID()}.db"
     private var database: FitTrackDatabase? = null
     private fun open() = Room.databaseBuilder(context, FitTrackDatabase::class.java, name)
-        .addMigrations(FitTrackDatabase.MIGRATION_1_2).build().also { database = it }
+        .addMigrations(FitTrackDatabase.MIGRATION_1_2, FitTrackDatabase.MIGRATION_2_3)
+        .build().also { database = it }
 
     @After fun cleanUp() { database?.close(); context.deleteDatabase(name) }
 
@@ -51,8 +53,53 @@ class WorkoutCatalogPersistenceTest {
     }
 
     @Test fun migrationFromVersionOnePreservesPlansAndFinishedSets() = runBlocking {
+        createSavedDatabase(version = 1) { seedWorkout() }
+        val local = WorkoutPlanRepository(open())
+        local.initialize(com.example.fittrack.data.DemoData.plans)
+        val saved = local.read()
+        assertEquals("Saved plan", saved.plans.single().name)
+        assertEquals(25.0, saved.plans.single().exercises.single().targetWeightKg, 0.0)
+        assertEquals(200.0, saved.sessions.single().totalVolumeKg(), 0.0)
+        assertTrue(database!!.planDao().getCatalogExercises().isEmpty())
+    }
+
+    @Test fun migrationFromVersionTwoKeepsCatalogPlansAndFinishedSets() = runBlocking {
+        createSavedDatabase(version = 2) {
+            seedWorkout()
+            execSQL("INSERT INTO catalog_exercises VALUES ('wger:73', 'Bench Press', 'Chest', '[\"Barbell\"]')")
+            execSQL("UPDATE planned_exercises SET exerciseId = 'wger:73'")
+            execSQL("UPDATE workout_sets SET exerciseId = 'wger:73'")
+        }
+        val db = open()
+        val saved = WorkoutPlanRepository(db).read()
+        assertEquals("wger:73", saved.plans.single().exercises.single().exerciseId)
+        assertEquals(listOf("Barbell"), saved.exercises.single { it.id == "wger:73" }.equipment)
+        val history = db.historyDao().getSessions().single()
+        assertEquals("Saved plan", history.session.planName)
+        assertEquals("", history.session.notes)
+        assertEquals("wger:73", history.sets.single().exerciseId)
+        assertEquals(25.0, history.sets.single().weightKg, 0.0)
+        assertEquals("", history.sets.single().exerciseName)
+    }
+
+    @Test fun opensExistingVersionThreeAndKeepsHistoryMetadata() = runBlocking {
+        createSavedDatabase(version = 3) {
+            seedWorkout()
+            execSQL("UPDATE workout_sessions SET notes = 'Keep this note'")
+            execSQL("UPDATE workout_sets SET exerciseName = 'Dumbbell Bench Press'")
+        }
+        val db = open()
+        val local = WorkoutPlanRepository(db)
+        local.initialize(com.example.fittrack.data.DemoData.plans)
+        assertEquals("Saved plan", local.read().plans.single().name)
+        val history = db.historyDao().getSessions().single()
+        assertEquals("Keep this note", history.session.notes)
+        assertEquals("Dumbbell Bench Press", history.sets.single().exerciseName)
+    }
+
+    private fun createSavedDatabase(version: Int, seed: SQLiteDatabase.() -> Unit) {
         val schema = InstrumentationRegistry.getInstrumentation().context.assets
-            .open("com.example.fittrack.data.local.FitTrackDatabase/1.json")
+            .open("com.example.fittrack.data.local.FitTrackDatabase/$version.json")
             .bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
         context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { old ->
             val entities = schema.getJSONArray("entities")
@@ -67,19 +114,16 @@ class WorkoutCatalogPersistenceTest {
             }
             val setup = schema.getJSONArray("setupQueries")
             for (index in 0 until setup.length()) old.execSQL(setup.getString(index))
-            old.execSQL("INSERT INTO local_metadata (`key`) VALUES ('plans_seeded')")
-            old.execSQL("INSERT INTO workout_plans VALUES ('old-plan', 'Saved in v1', 2, 0)")
-            old.execSQL("INSERT INTO planned_exercises VALUES ('old-plan', 0, 'db-bench', 3, 8, 25.0)")
-            old.execSQL("INSERT INTO workout_sessions VALUES ('old-session', 'old-plan', 'Saved in v1', 100, 200)")
-            old.execSQL("INSERT INTO workout_sets VALUES ('old-session', 'db-bench', 1, 25.0, 8, 0)")
-            old.version = 1
+            old.seed()
+            old.version = version
         }
-        val local = WorkoutPlanRepository(open())
-        local.initialize(com.example.fittrack.data.DemoData.plans)
-        val saved = local.read()
-        assertEquals("Saved in v1", saved.plans.single().name)
-        assertEquals(25.0, saved.plans.single().exercises.single().targetWeightKg, 0.0)
-        assertEquals(200.0, saved.sessions.single().totalVolumeKg(), 0.0)
-        assertTrue(database!!.planDao().getCatalogExercises().isEmpty())
+    }
+
+    private fun SQLiteDatabase.seedWorkout() {
+        execSQL("INSERT INTO local_metadata (`key`) VALUES ('plans_seeded')")
+        execSQL("INSERT INTO workout_plans VALUES ('old-plan', 'Saved plan', 2, 0)")
+        execSQL("INSERT INTO planned_exercises VALUES ('old-plan', 0, 'db-bench', 3, 8, 25.0)")
+        execSQL("INSERT INTO workout_sessions (id, planId, planName, startedAt, finishedAt) VALUES ('old-session', 'old-plan', 'Saved plan', 100, 200)")
+        execSQL("INSERT INTO workout_sets (sessionId, exerciseId, setNumber, weightKg, reps, position) VALUES ('old-session', 'db-bench', 1, 25.0, 8, 0)")
     }
 }

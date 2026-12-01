@@ -6,6 +6,7 @@ FitTrack is an Android gym workout journal.
 
 ## Features
 - Workout planning
+- Workout plan JSON export and import in the Android file picker
 - Workout tracking
 - Rest timer
 - Workout history

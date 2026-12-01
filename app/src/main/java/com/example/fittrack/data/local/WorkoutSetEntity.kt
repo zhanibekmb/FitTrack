@@ -1,5 +1,6 @@
 package com.example.fittrack.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -20,5 +21,6 @@ data class WorkoutSetEntity(
     val setNumber: Int,
     val weightKg: Double,
     val reps: Int,
-    val position: Int
+    val position: Int,
+    @ColumnInfo(defaultValue = "''") val exerciseName: String = ""
 )
