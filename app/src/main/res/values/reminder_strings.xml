@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel_name">Workout reminders</string>
+    <string name="reminder_channel_description">Daily reminder about the workout planned for today</string>
+    <string name="reminder_title">Time for your workout</string>
+    <string name="reminder_text">%1$s is planned for today. Tap to open FitTrack.</string>
+    <string name="reminder_test_rest_day">No unfinished workout is planned for today. This is a test reminder.</string>
+</resources>
