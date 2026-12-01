@@ -5,4 +5,16 @@
     <string name="reminder_title">Time for your workout</string>
     <string name="reminder_text">%1$s is planned for today. Tap to open FitTrack.</string>
     <string name="reminder_test_rest_day">No unfinished workout is planned for today. This is a test reminder.</string>
+
+    <!-- Settings screen -->
+    <string name="reminder_section">Workout reminder</string>
+    <string name="reminder_switch">Daily reminder</string>
+    <string name="reminder_switch_hint">A notification on days with an unfinished planned workout</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_pick_time">Choose reminder time</string>
+    <string name="reminder_test">Send test reminder</string>
+    <string name="reminder_test_sent">Test reminder sent. Check your notifications.</string>
+    <string name="reminder_notifications_blocked">Notifications are blocked for FitTrack. Allow them to get workout reminders.</string>
+    <string name="reminder_open_settings">Open notification settings</string>
+    <string name="reminder_save_failed">Couldn’t save the reminder. Try again.</string>
 </resources>

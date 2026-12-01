@@ -26,7 +26,13 @@ import com.example.fittrack.R
 import com.example.fittrack.data.model.ThemeMode
 
 @Composable
-fun SettingsScreen(uiState: SettingsUiState, onSelectTheme: (ThemeMode) -> Unit) {
+fun SettingsScreen(
+    uiState: SettingsUiState,
+    onSelectTheme: (ThemeMode) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit = {},
+    onReminderTimeChange: (Int, Int) -> Unit = { _, _ -> },
+    onSendTestReminder: () -> Unit = {}
+) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
@@ -64,5 +70,13 @@ fun SettingsScreen(uiState: SettingsUiState, onSelectTheme: (ThemeMode) -> Unit)
                 color = MaterialTheme.colorScheme.error
             )
         }
+        Spacer(Modifier.height(28.dp))
+        ReminderSettingsCard(
+            reminder = uiState.reminder,
+            saveFailed = uiState.reminderSaveFailed,
+            onEnabledChange = onReminderEnabledChange,
+            onTimeChange = onReminderTimeChange,
+            onSendTest = onSendTestReminder
+        )
     }
 }

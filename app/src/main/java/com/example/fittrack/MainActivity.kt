@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity()     {
                     systemBars.isAppearanceLightNavigationBars = !darkTheme
                 }
                 FitTrackTheme(darkTheme = darkTheme) {
-                    FitTrackNavGraph(settings, settingsViewModel::selectTheme)
+                    FitTrackNavGraph(settings, settingsViewModel)
                 }
             }
         }

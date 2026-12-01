@@ -35,14 +35,14 @@ import com.example.fittrack.ui.home.*
 import com.example.fittrack.ui.plans.*
 import com.example.fittrack.ui.history.*
 import com.example.fittrack.ui.workout.*
-import com.example.fittrack.data.model.ThemeMode
 import com.example.fittrack.ui.settings.SettingsScreen
 import com.example.fittrack.ui.settings.SettingsUiState
+import com.example.fittrack.ui.settings.SettingsViewModel
 import com.example.fittrack.ui.components.FitTrackAppBar
 import kotlinx.coroutines.launch
 
 @Composable
-fun FitTrackNavGraph(settings: SettingsUiState, onSelectTheme: (ThemeMode) -> Unit) {
+fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewModel) {
     val navController = rememberNavController()
     val repository = FitTrackContainer.repository
     val storedData by repository.data.collectAsStateWithLifecycle()
@@ -133,7 +133,13 @@ fun FitTrackNavGraph(settings: SettingsUiState, onSelectTheme: (ThemeMode) -> Un
                 )
             }
             composable(Routes.SETTINGS) {
-                SettingsScreen(settings, onSelectTheme)
+                SettingsScreen(
+                    uiState = settings,
+                    onSelectTheme = settingsViewModel::selectTheme,
+                    onReminderEnabledChange = settingsViewModel::setReminderEnabled,
+                    onReminderTimeChange = settingsViewModel::setReminderTime,
+                    onSendTestReminder = settingsViewModel::sendTestReminder
+                )
             }
             composable(Routes.PLANS) {
                 val plansViewModel: PlansViewModel = viewModel()
