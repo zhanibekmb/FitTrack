@@ -1,5 +1,7 @@
 package com.example.fittrack.ui.plans
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,12 +26,35 @@ import com.example.fittrack.ui.components.EmptyState
 @Composable
 fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreatePlan: () -> Unit) {
     val data by viewModel.data.collectAsStateWithLifecycle()
+    val backup by viewModel.backupState.collectAsStateWithLifecycle()
+    var documentPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val exportDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        documentPickerOpen = false
+        uri?.let(viewModel::exportPlans)
+    }
+    val backupBusy = documentPickerOpen || backup == PlanBackupState.Loading
     val plans = data.plans
     var query by rememberSaveable { mutableStateOf("") }
     val visiblePlans = plans.filter { it.name.contains(query.trim(), ignoreCase = true) }
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Button(onClick = onCreatePlan, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.create_plan)) } }
+        item {
+            Button(onClick = onCreatePlan, enabled = !backupBusy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.create_plan))
+            }
+        }
+        item {
+            OutlinedButton(
+                onClick = {
+                    documentPickerOpen = true
+                    exportDocument.launch("fittrack_plans.json")
+                },
+                enabled = !backupBusy,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(stringResource(R.string.plan_backup_export)) }
+        }
         item {
             OutlinedTextField(value = query, onValueChange = { query = it },
                 label = { Text(stringResource(R.string.search_plans)) }, singleLine = true,
@@ -42,7 +67,7 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
             EmptyState(stringResource(R.string.no_plans), stringResource(R.string.create_plan))
         } else if (visiblePlans.isEmpty()) item { Text(stringResource(R.string.no_matching_plans)) }
         items(visiblePlans, key = { it.id }) { plan ->
-            Card(onClick = { onOpenPlan(plan.id) }, modifier = Modifier.fillMaxWidth()) {
+            Card(onClick = { onOpenPlan(plan.id) }, enabled = !backupBusy, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(plan.name, style = MaterialTheme.typography.titleLarge)
                     Text(dayName(plan.dayOfWeek), color = MaterialTheme.colorScheme.onSurfaceVariant)

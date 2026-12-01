@@ -11,4 +11,5 @@
     <string name="plan_backup_write_failed">Could not write the backup file.</string>
     <string name="plan_backup_database_failed">Could not save the imported plans to the database.</string>
     <string name="plan_backup_metadata_conflict">An imported exercise has the same ID as a saved exercise with different details.</string>
+    <string name="plan_backup_export">Export Plans</string>
 </resources>
