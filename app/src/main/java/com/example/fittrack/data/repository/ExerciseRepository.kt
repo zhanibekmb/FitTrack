@@ -27,11 +27,16 @@ class ExerciseRepository(private val api: ExerciseApiService) {
         }.distinctBy { it.id }.sortedBy { it.name }
     }
 
-    suspend fun loadPage(query: String, offset: Int = 0, muscleId: Int? = null): ExerciseCatalogPage {
+    suspend fun loadPage(
+        query: String,
+        offset: Int = 0,
+        muscleId: Int? = null
+    ): ExerciseCatalogPage {
         var pageOffset = offset
         do {
-            val page = api.getExercises(PAGE_SIZE, pageOffset, query.trim().ifEmpty { null }, muscleId)
-                .requireBody()
+            val page =
+                api.getExercises(PAGE_SIZE, pageOffset, query.trim().ifEmpty { null }, muscleId)
+                    .requireBody()
             val count = page.count?.takeIf { it >= 0 } ?: throw InvalidExerciseResponse()
             val results = page.results ?: throw InvalidExerciseResponse()
             val nextOffset = page.next?.let { url ->
