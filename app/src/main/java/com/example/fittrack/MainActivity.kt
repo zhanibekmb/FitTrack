@@ -1,6 +1,7 @@
 package com.example.fittrack
 
 import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
@@ -32,8 +33,12 @@ class MainActivity : ComponentActivity()     {
     private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         FitTrackContainer.initialize(applicationContext)
+        splashScreen.setKeepOnScreenCondition {
+            settingsViewModel.uiState.value.isLoading || FitTrackContainer.repository.data.value.isLoading
+        }
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
