@@ -26,7 +26,7 @@ sealed interface PlanBackupState {
     data object Loading : PlanBackupState
     data class ExportSuccess(val count: Int) : PlanBackupState
     data class ImportSuccess(val count: Int) : PlanBackupState
-    data class Error(@StringRes val message: Int) : PlanBackupState
+    data class Error(@get:StringRes val message: Int) : PlanBackupState
 }
 
 class PlansViewModel(private val repository: WorkoutRepository = FitTrackContainer.repository) : ViewModel() {

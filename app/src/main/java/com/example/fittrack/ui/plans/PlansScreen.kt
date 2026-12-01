@@ -17,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.fittrack.R
@@ -34,6 +37,10 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
         documentPickerOpen = false
         uri?.let(viewModel::exportPlans)
     }
+    val importDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        documentPickerOpen = false
+        uri?.let(viewModel::importPlans)
+    }
     val backupBusy = documentPickerOpen || backup == PlanBackupState.Loading
     val plans = data.plans
     var query by rememberSaveable { mutableStateOf("") }
@@ -46,14 +53,27 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
             }
         }
         item {
-            OutlinedButton(
-                onClick = {
-                    documentPickerOpen = true
-                    exportDocument.launch("fittrack_plans.json")
-                },
-                enabled = !backupBusy,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.plan_backup_export)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        documentPickerOpen = true
+                        exportDocument.launch("fittrack_plans.json")
+                    },
+                    enabled = !backupBusy,
+                    modifier = Modifier.weight(1f)
+                ) { Text(stringResource(R.string.plan_backup_export)) }
+                OutlinedButton(
+                    onClick = {
+                        documentPickerOpen = true
+                        importDocument.launch(arrayOf("application/json", "text/json", "application/octet-stream"))
+                    },
+                    enabled = !backupBusy,
+                    modifier = Modifier.weight(1f)
+                ) { Text(stringResource(R.string.plan_backup_import)) }
+            }
+        }
+        if (backup != PlanBackupState.Idle) {
+            item { PlanBackupFeedback(backup, viewModel::dismissBackupFeedback) }
         }
         item {
             OutlinedTextField(value = query, onValueChange = { query = it },
@@ -74,6 +94,36 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
                     Text(pluralStringResource(R.plurals.plans_exercise_count, plan.exercises.size, plan.exercises.size),
                         style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanBackupFeedback(state: PlanBackupState, onDismiss: () -> Unit) {
+    val message = when (state) {
+        PlanBackupState.Idle -> return
+        PlanBackupState.Loading -> stringResource(R.string.plan_backup_working)
+        is PlanBackupState.ExportSuccess ->
+            pluralStringResource(R.plurals.plan_backup_exported, state.count, state.count)
+        is PlanBackupState.ImportSuccess ->
+            pluralStringResource(R.plurals.plan_backup_imported, state.count, state.count)
+        is PlanBackupState.Error -> stringResource(state.message)
+    }
+    val error = state is PlanBackupState.Error
+    Card(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        colors = if (error) CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        ) else CardDefaults.cardColors()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(message)
+            if (state == PlanBackupState.Loading) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.plan_backup_dismiss)) }
             }
         }
     }
