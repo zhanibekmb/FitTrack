@@ -36,10 +36,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.example.fittrack.data.local.HistorySortOrder
 import com.example.fittrack.data.local.SessionWithSets
 import com.example.fittrack.data.remote.RemoteCatalogUiState
+import com.example.fittrack.data.repository.HistoryPersistenceRepository
 import java.util.Locale
 
 @Composable
@@ -119,7 +120,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(item.session.planName, style = MaterialTheme.typography.titleMedium)
+                                Text(item.session.planName ?: "Workout", style = MaterialTheme.typography.titleMedium)
                                 Row {
                                     IconButton(onClick = { editingSession = item }) {
                                         Icon(Icons.Default.Edit, contentDescription = "Edit workout")
@@ -129,13 +130,10 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                                     }
                                 }
                             }
-                            if (item.session.notes.isNotBlank()) {
-                                Text(item.session.notes, style = MaterialTheme.typography.bodySmall)
-                            }
                             if (preferences.showSetDetails) {
                                 item.sets.forEach { set ->
                                     Text(
-                                        "${set.exerciseName}: Set ${set.setNumber} — ${set.weightKg} kg × ${set.reps}",
+                                        "${HistoryPersistenceRepository.exerciseName(set.exerciseId)}: Set ${set.setNumber} — ${set.weightKg} kg × ${set.reps}",
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
@@ -220,7 +218,6 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
         var exerciseName by remember { mutableStateOf("Bench Press") }
         var weightText by remember { mutableStateOf("60.0") }
         var repsText by remember { mutableStateOf("10") }
-        var notes by remember { mutableStateOf("") }
 
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
@@ -231,14 +228,13 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                     OutlinedTextField(value = exerciseName, onValueChange = { exerciseName = it }, label = { Text("Exercise") })
                     OutlinedTextField(value = weightText, onValueChange = { weightText = it }, label = { Text("Weight (kg)") })
                     OutlinedTextField(value = repsText, onValueChange = { repsText = it }, label = { Text("Reps") })
-                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val w = weightText.toDoubleOrNull() ?: 0.0
-                    val r = repsText.toIntOrNull() ?: 1
-                    vm.addWorkoutRecord(planName, exerciseName, w, r, setsCount = 3, notes = notes)
+                    val w = weightText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: 0.0
+                    val r = repsText.toIntOrNull()?.takeIf { it > 0 } ?: 1
+                    vm.addWorkoutRecord(planName, exerciseName, w, r, setsCount = 3)
                     showCreateDialog = false
                 }) {
                     Text("Save")
@@ -251,8 +247,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
     }
 
     editingSession?.let { target ->
-        var title by remember(target.session.id) { mutableStateOf(target.session.planName) }
-        var notes by remember(target.session.id) { mutableStateOf(target.session.notes) }
+        var title by remember(target.session.id) { mutableStateOf(target.session.planName.orEmpty()) }
 
         AlertDialog(
             onDismissRequest = { editingSession = null },
@@ -260,12 +255,11 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Workout Title") })
-                    OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") })
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    vm.updateWorkoutRecord(target.session, title, notes)
+                    vm.renameWorkoutRecord(target.session.id, title)
                     editingSession = null
                 }) {
                     Text("Update")

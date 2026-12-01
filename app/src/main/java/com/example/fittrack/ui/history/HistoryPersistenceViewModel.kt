@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.fittrack.data.local.HistoryPreferences
 import com.example.fittrack.data.local.HistorySortOrder
 import com.example.fittrack.data.local.SessionWithSets
-import com.example.fittrack.data.local.WorkoutSessionEntity
 import com.example.fittrack.data.remote.RemoteCatalogUiState
 import com.example.fittrack.data.repository.HistoryPersistenceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +45,7 @@ class HistoryPersistenceViewModel(
             val allSets = list.flatMap { it.sets }
             PersistedHistoryStats(
                 completedWorkoutsCount = list.size,
-                totalVolumeKg = allSets.sumOf { it.volumeKg },
+                totalVolumeKg = allSets.sumOf { it.weightKg * it.reps },
                 bestWeightKg = allSets.maxOfOrNull { it.weightKg } ?: 0.0
             )
         }
@@ -87,8 +86,7 @@ class HistoryPersistenceViewModel(
         exerciseName: String,
         weightKg: Double,
         reps: Int,
-        setsCount: Int,
-        notes: String
+        setsCount: Int
     ) {
         viewModelScope.launch {
             repository.addSampleOrCompletedWorkout(
@@ -96,20 +94,15 @@ class HistoryPersistenceViewModel(
                 exerciseName = exerciseName,
                 weightKg = weightKg,
                 reps = reps,
-                setsCount = setsCount,
-                notes = notes
+                setsCount = setsCount
             )
         }
     }
 
-    fun updateWorkoutRecord(session: WorkoutSessionEntity, newTitle: String, newNotes: String) {
+    fun renameWorkoutRecord(sessionId: String, newTitle: String) {
+        if (newTitle.isBlank()) return
         viewModelScope.launch {
-            repository.updateWorkout(
-                session.copy(
-                    planName = newTitle.ifBlank { session.planName },
-                    notes = newNotes
-                )
-            )
+            repository.renameWorkout(sessionId, newTitle)
         }
     }
 
