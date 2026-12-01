@@ -1,6 +1,7 @@
 package com.example.fittrack.data.repository
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Room
 import com.example.fittrack.data.backup.PlanBackupRepository
 import com.example.fittrack.data.local.FitTrackDatabase
@@ -27,7 +28,8 @@ object FitTrackContainer {
     fun database(context: Context): FitTrackDatabase {
         return databaseInstance ?: Room.databaseBuilder(context.applicationContext,
             FitTrackDatabase::class.java, "fittrack.db")
-            .addMigrations(FitTrackDatabase.MIGRATION_1_2).build().also { databaseInstance = it }
+            .addMigrations(FitTrackDatabase.MIGRATION_1_2, FitTrackDatabase.MIGRATION_2_3)
+            .build().also { databaseInstance = it }
     }
 
     @Synchronized
@@ -39,7 +41,11 @@ object FitTrackContainer {
 
     fun retryStorage() {
         if (observation?.isActive == true) return
-        observation = applicationScope.launch { repository.observeStorage() }
+        observation = applicationScope.launch {
+            repository.observeStorage { error ->
+                Log.e("FitTrackStorage", "Could not load saved workouts", error)
+            }
+        }
     }
 
     @Synchronized

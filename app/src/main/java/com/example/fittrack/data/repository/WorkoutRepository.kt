@@ -38,7 +38,7 @@ class WorkoutRepository(private val storage: WorkoutStorage? = null) {
     ))
     val data: StateFlow<WorkoutData> = _data.asStateFlow()
 
-    suspend fun observeStorage() {
+    suspend fun observeStorage(onLoadFailure: (Exception) -> Unit = {}) {
         val local = storage ?: return
         _data.value = _data.value.copy(isLoading = true, storageError = false)
         try {
@@ -49,8 +49,9 @@ class WorkoutRepository(private val storage: WorkoutStorage? = null) {
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             _data.value = _data.value.copy(isLoading = false, storageError = true)
+            onLoadFailure(error)
         }
     }
 
