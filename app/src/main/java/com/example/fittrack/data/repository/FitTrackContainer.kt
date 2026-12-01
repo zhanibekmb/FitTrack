@@ -2,6 +2,7 @@ package com.example.fittrack.data.repository
 
 import android.content.Context
 import androidx.room.Room
+import com.example.fittrack.data.backup.PlanBackupRepository
 import com.example.fittrack.data.local.FitTrackDatabase
 import com.example.fittrack.data.remote.RetrofitClient
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +15,9 @@ object FitTrackContainer {
     val exerciseRepository by lazy { ExerciseRepository(RetrofitClient.createExerciseApi()) }
     private var workouts: WorkoutRepository? = null
     val repository: WorkoutRepository get() = checkNotNull(workouts) { "Initialize FitTrackContainer first" }
+    private var planBackups: PlanBackupRepository? = null
+    val planBackupRepository: PlanBackupRepository
+        get() = checkNotNull(planBackups) { "Initialize FitTrackContainer first" }
     private var databaseInstance: FitTrackDatabase? = null
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observation: Job? = null
@@ -29,6 +33,7 @@ object FitTrackContainer {
     @Synchronized
     fun initialize(context: Context) {
         if (workouts == null) workouts = WorkoutRepository(WorkoutPlanRepository(database(context)))
+        if (planBackups == null) planBackups = PlanBackupRepository(context.applicationContext.contentResolver)
         retryStorage()
     }
 
