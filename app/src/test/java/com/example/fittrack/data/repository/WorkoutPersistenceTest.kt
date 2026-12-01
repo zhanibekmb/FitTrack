@@ -32,6 +32,9 @@ class WorkoutPersistenceTest {
                     saved.exercises.filterNot { it.id == importedExercise.id } + importedExercise)
             revision.value++
         }
+        override suspend fun importPlans(plans: List<WorkoutPlan>, exerciseMetadata: List<Exercise>): StoredWorkouts {
+            error("This test storage only covers individual workout writes")
+        }
         override suspend fun deletePlan(planId: String) {
             if (fail) throw IOException("Disk unavailable")
             saved = saved.copy(plans = saved.plans.filterNot { it.id == planId })

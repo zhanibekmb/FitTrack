@@ -12,11 +12,14 @@ data class StoredWorkouts(
     val exercises: List<Exercise> = DemoData.exercises
 )
 
+class ExerciseMetadataConflictException : Exception("An exercise ID already has different metadata")
+
 interface WorkoutStorage {
     val changes: Flow<Unit>
     suspend fun initialize(plans: List<WorkoutPlan>)
     suspend fun read(): StoredWorkouts
     suspend fun savePlan(plan: WorkoutPlan, importedExercise: Exercise? = null)
+    suspend fun importPlans(plans: List<WorkoutPlan>, exerciseMetadata: List<Exercise>): StoredWorkouts
     suspend fun deletePlan(planId: String)
     suspend fun saveSession(session: WorkoutSession)
 }

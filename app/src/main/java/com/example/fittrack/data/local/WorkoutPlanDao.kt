@@ -34,6 +34,9 @@ abstract class WorkoutPlanDao {
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM workout_plans")
     abstract suspend fun nextPosition(): Int
 
+    @Insert
+    abstract suspend fun insertPlan(plan: WorkoutPlanEntity)
+
     @Upsert
     abstract suspend fun upsertPlan(plan: WorkoutPlanEntity)
 
