@@ -1,5 +1,8 @@
 package com.example.fittrack.ui.home
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackOutlinedButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -49,7 +52,7 @@ fun HomeScreen(uiState: HomeUiState, onOpenPlans: () -> Unit, onOpenHistory: () 
                     if (todayPlan != null && activeId == null) Text(pluralStringResource(
                         R.plurals.plans_exercise_count, todayPlan.exercises.size, todayPlan.exercises.size),
                         style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = { onResumeWorkout(planId) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    FitTrackButton(onClick = { onResumeWorkout(planId) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                         Text(stringResource(if (activeId != null) R.string.resume_workout else R.string.start_workout), Modifier.weight(1f))
                         Icon(Icons.AutoMirrored.Outlined.ArrowForward, null)
                     }
@@ -60,7 +63,7 @@ fun HomeScreen(uiState: HomeUiState, onOpenPlans: () -> Unit, onOpenHistory: () 
         AnimatedVisibility(visible = uiState.todayPlans.size > 1 && activeId == null) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 uiState.todayPlans.drop(1).forEach { plan ->
-                    OutlinedButton(onClick = { onResumeWorkout(plan.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    FitTrackOutlinedButton(onClick = { onResumeWorkout(plan.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         Text(plan.name)
                     }
                 }

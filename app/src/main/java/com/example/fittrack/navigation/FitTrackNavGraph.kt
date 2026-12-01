@@ -1,12 +1,16 @@
 package com.example.fittrack.navigation
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackTextButton
+
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
@@ -52,6 +56,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewModel) {
     val navController = rememberNavController()
+    val focusManager = LocalFocusManager.current
     val repository = FitTrackContainer.repository
     val storedData by repository.data.collectAsStateWithLifecycle()
     val workoutViewModel: WorkoutViewModel = viewModel(factory = WorkoutViewModelFactory(repository))
@@ -101,6 +106,7 @@ fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewM
     )
     val isTopLevel = tabs.any { it.first == route }
     fun selectTab(destination: String) {
+        focusManager.clearFocus()
         navController.navigate(destination) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -109,6 +115,7 @@ fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewM
     }
     val goBack: () -> Unit = { navController.popBackStack() }
     Scaffold(
+        modifier = Modifier.imePadding(),
         topBar = { FitTrackAppBar(title, if (isTopLevel) null else goBack) },
         bottomBar = {
             if (isTopLevel) NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
@@ -130,7 +137,7 @@ fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewM
                 if (storedData.isLoading) CircularProgressIndicator()
                 else Column {
                     Text(stringResource(R.string.storage_load_failed))
-                    Button(onClick = FitTrackContainer::retryStorage) { Text(stringResource(R.string.retry_storage)) }
+                    FitTrackButton(onClick = FitTrackContainer::retryStorage) { Text(stringResource(R.string.retry_storage)) }
                 }
             }
             return@Scaffold
@@ -288,7 +295,7 @@ fun FitTrackNavGraph(settings: SettingsUiState, settingsViewModel: SettingsViewM
                 if (selected != null) AlertDialog(onDismissRequest = { selectedId = null },
                     title = { Text(selected.name) }, text = {
                         Text(listOfNotNull(selected.muscleGroup, selected.equipment.joinToString().ifEmpty { null }).joinToString("\n"))
-                    }, confirmButton = { TextButton(onClick = { selectedId = null }) { Text("Close") } })
+                    }, confirmButton = { FitTrackTextButton(onClick = { selectedId = null }) { Text("Close") } })
             }
             composable(Routes.EXERCISE_PROGRESS,
                 arguments = listOf(navArgument(Routes.EXERCISE_ID) { type = NavType.StringType })) { entry ->

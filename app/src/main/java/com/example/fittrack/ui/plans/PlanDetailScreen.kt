@@ -2,6 +2,10 @@
 
 package com.example.fittrack.ui.plans
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackTextButton
+import com.example.fittrack.ui.components.FitTrackOutlinedButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,7 +53,7 @@ fun PlanDetailScreen(
             item { Text(stringResource(R.string.training_day, dayName(plan.dayOfWeek)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (plan.exercises.isEmpty()) item { Text(stringResource(R.string.no_plan_exercises)) }
             item {
-                Button(onClick = onStartWorkout, enabled = plan.exercises.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                FitTrackButton(onClick = onStartWorkout, enabled = plan.exercises.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.start_workout))
                 }
                 if (plan.exercises.isEmpty()) Text(stringResource(R.string.empty_plan_hint), style = MaterialTheme.typography.bodyMedium)
@@ -58,7 +62,7 @@ fun PlanDetailScreen(
                 FilledTonalButton(onClick = onOpenExerciseCatalog, enabled = !hasActiveWorkout && !action.saving, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.add_exercise))
                 }
-                OutlinedButton(onClick = { editingIndex = null; showAdd = true }, enabled = exercises.isNotEmpty() && !hasActiveWorkout && !action.saving, modifier = Modifier.fillMaxWidth()) {
+                FitTrackOutlinedButton(onClick = { editingIndex = null; showAdd = true }, enabled = exercises.isNotEmpty() && !hasActiveWorkout && !action.saving, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.exercise_catalog_saved_exercise))
                 }
                 if (exercises.isEmpty()) Text(stringResource(R.string.no_catalog_exercises))
@@ -71,10 +75,10 @@ fun PlanDetailScreen(
                         Text(stringResource(R.string.exercise_target, planned.targetSets, planned.targetReps, planned.targetWeightKg),
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FlowRow {
-                            TextButton(onClick = { editingIndex = index; showAdd = true }, enabled = !hasActiveWorkout && !action.saving) {
+                            FitTrackTextButton(onClick = { editingIndex = index; showAdd = true }, enabled = !hasActiveWorkout && !action.saving) {
                                 Text(stringResource(R.string.edit_exercise))
                             }
-                            TextButton(onClick = { viewModel.removeExercise(planId, index) }, enabled = !hasActiveWorkout && !action.saving) {
+                            FitTrackTextButton(onClick = { viewModel.removeExercise(planId, index) }, enabled = !hasActiveWorkout && !action.saving) {
                                 Text(stringResource(R.string.remove_exercise))
                             }
                         }
@@ -82,10 +86,10 @@ fun PlanDetailScreen(
                 }
             }
             item {
-                OutlinedButton(onClick = onEditPlan, enabled = !hasActiveWorkout && !action.saving, modifier = Modifier.fillMaxWidth()) {
+                FitTrackOutlinedButton(onClick = onEditPlan, enabled = !hasActiveWorkout && !action.saving, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.edit_plan))
                 }
-                OutlinedButton(
+                FitTrackOutlinedButton(
                     onClick = { showDelete = true },
                     enabled = !hasActiveWorkout && !action.saving,
                     modifier = Modifier.fillMaxWidth()
@@ -102,7 +106,7 @@ fun PlanDetailScreen(
             title = { Text(stringResource(R.string.delete_plan)) },
             text = { Text(stringResource(R.string.delete_plan_confirmation, plan.name)) },
             confirmButton = {
-                TextButton(onClick = {
+                FitTrackTextButton(onClick = {
                     showDelete = false
                     viewModel.deletePlan(planId, onDeleted)
                 }) {
@@ -110,7 +114,7 @@ fun PlanDetailScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDelete = false }) {
+                FitTrackTextButton(onClick = { showDelete = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -157,7 +161,7 @@ internal fun AddExerciseDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (allowSelection) Box {
-                    OutlinedButton(onClick = { menuOpen = true }) {
+                    FitTrackOutlinedButton(onClick = { menuOpen = true }) {
                         Text(selectedExercise?.name ?: stringResource(R.string.select_exercise))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -183,13 +187,13 @@ internal fun AddExerciseDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            FitTrackTextButton(onClick = {
                 attempted = true
                 if (!setsInvalid && !repsInvalid && !weightInvalid && effectiveId != null) {
                     onSave(effectiveId, parsedSets, parsedReps, parsedWeight)
                 }
             }, enabled = effectiveId != null && !action.saving) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !action.saving) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { FitTrackTextButton(onClick = onDismiss, enabled = !action.saving) { Text(stringResource(R.string.cancel)) } }
     )
 }

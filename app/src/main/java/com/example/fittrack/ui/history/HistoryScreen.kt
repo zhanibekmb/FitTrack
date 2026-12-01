@@ -1,5 +1,7 @@
 package com.example.fittrack.ui.history
 
+import com.example.fittrack.ui.components.FitTrackOutlinedButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,7 +92,7 @@ fun HistoryScreen(viewModel: HistoryViewModel, openExercise: (String) -> Unit, o
                 }
             }
         }
-        item { OutlinedButton(onClick = onOpenCatalog, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        item { FitTrackOutlinedButton(onClick = onOpenCatalog, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Icon(Icons.Outlined.GridView, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.exercise_catalog_title))
         } }

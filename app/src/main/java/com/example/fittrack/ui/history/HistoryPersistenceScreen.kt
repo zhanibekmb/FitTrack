@@ -1,5 +1,8 @@
 package com.example.fittrack.ui.history
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackTextButton
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +18,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -26,7 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -168,7 +169,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error)
-                                Button(onClick = { vm.loadRemoteExercises() }) {
+                                FitTrackButton(onClick = { vm.loadRemoteExercises() }) {
                                     Text("Retry")
                                 }
                             }
@@ -231,7 +232,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                FitTrackTextButton(onClick = {
                     val w = weightText.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 } ?: 0.0
                     val r = repsText.toIntOrNull()?.takeIf { it > 0 } ?: 1
                     vm.addWorkoutRecord(planName, exerciseName, w, r, setsCount = 3)
@@ -241,7 +242,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateDialog = false }) { Text("Cancel") }
+                FitTrackTextButton(onClick = { showCreateDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -258,7 +259,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                FitTrackTextButton(onClick = {
                     vm.renameWorkoutRecord(target.session.id, title)
                     editingSession = null
                 }) {
@@ -266,7 +267,7 @@ fun HistoryPersistenceScreen(vm: HistoryPersistenceViewModel) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingSession = null }) { Text("Cancel") }
+                FitTrackTextButton(onClick = { editingSession = null }) { Text("Cancel") }
             }
         )
     }

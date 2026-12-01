@@ -1,5 +1,8 @@
 package com.example.fittrack.ui.plans
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackOutlinedButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -112,7 +115,7 @@ fun PlanFormScreen(
             supportingText = if (submitted && name.isBlank()) {{ Text(stringResource(R.string.plan_name_required)) }} else null,
             modifier = Modifier.fillMaxWidth())
         Box {
-            OutlinedButton(onClick = { dayMenuOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            FitTrackOutlinedButton(onClick = { dayMenuOpen = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.training_day, dayName(day)))
             }
             DropdownMenu(expanded = dayMenuOpen, onDismissRequest = { dayMenuOpen = false }) {
@@ -124,7 +127,7 @@ fun PlanFormScreen(
                 }
             }
         }
-        Button(onClick = {
+        FitTrackButton(onClick = {
             submitted = true
             val cleanName = name.trim()
             if (cleanName.isNotEmpty()) {

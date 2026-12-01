@@ -1,5 +1,8 @@
 package com.example.fittrack.ui.exercises
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackTextButton
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,11 +16,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,10 +49,10 @@ internal fun ExerciseCatalogItem(exercise: CatalogExercise, selectionMode: Boole
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (exercise.equipment.isNotEmpty()) Text(exercise.equipment.joinToString(),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = onSelect, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            FitTrackButton(onClick = onSelect, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(if (selectionMode) stringResource(R.string.exercise_catalog_select) else "Details")
             }
-            TextButton(onClick = { showCredits = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            FitTrackTextButton(onClick = { showCredits = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.exercise_catalog_credits))
             }
         }
@@ -76,7 +77,7 @@ internal fun ExerciseCatalogItem(exercise: CatalogExercise, selectionMode: Boole
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showCredits = false }) {
+                FitTrackTextButton(onClick = { showCredits = false }) {
                     Text(stringResource(R.string.exercise_catalog_close))
                 }
             }
@@ -113,9 +114,9 @@ private fun CreditDetails(credit: CatalogCredit, sourceLabel: String) {
         if (credit.authors.isNotEmpty()) {
             Text(stringResource(R.string.exercise_catalog_credit_by, credit.authors.joinToString()))
         }
-        TextButton(onClick = { uriHandler.openUri(credit.sourceUrl) }) { Text(sourceLabel) }
+        FitTrackTextButton(onClick = { uriHandler.openUri(credit.sourceUrl) }) { Text(sourceLabel) }
         credit.license?.let { license ->
-            TextButton(onClick = { uriHandler.openUri(license.url) }) { Text(license.name) }
+            FitTrackTextButton(onClick = { uriHandler.openUri(license.url) }) { Text(license.name) }
         }
     }
 }

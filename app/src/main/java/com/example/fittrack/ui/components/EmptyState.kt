@@ -1,5 +1,7 @@
 package com.example.fittrack.ui.components
 
+import com.example.fittrack.ui.components.FitTrackButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FitnessCenter
@@ -21,7 +23,7 @@ fun EmptyState(title: String, description: String, icon: ImageVector = Icons.Out
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(description, style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-            if (actionLabel != null && onAction != null) Button(onClick = onAction,
+            if (actionLabel != null && onAction != null) FitTrackButton(onClick = onAction,
                 modifier = Modifier.heightIn(min = 48.dp)) { Text(actionLabel) }
         }
     }

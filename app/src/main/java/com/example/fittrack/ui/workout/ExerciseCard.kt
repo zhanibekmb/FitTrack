@@ -1,5 +1,7 @@
 package com.example.fittrack.ui.workout
 
+import com.example.fittrack.ui.components.FitTrackOutlinedButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -17,7 +19,7 @@ fun ExerciseCard(
     onCompletedChange: (Int, Boolean) -> Unit,
     onAddSet: () -> Unit
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(exercise.name, style = MaterialTheme.typography.titleLarge)
             Text(exercise.muscleGroup, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -27,7 +29,7 @@ fun ExerciseCard(
                         { onCompletedChange(set.number, it) })
                 }
             }
-            OutlinedButton(onClick = onAddSet) { Text(stringResource(R.string.add_set)) }
+            FitTrackOutlinedButton(onClick = onAddSet) { Text(stringResource(R.string.add_set)) }
         }
     }
 }
