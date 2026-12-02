@@ -1,5 +1,6 @@
 package com.example.fittrack.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -10,5 +11,6 @@ data class WorkoutSessionEntity(
     val planId: String,
     val planName: String?,
     val startedAt: Long,
-    val finishedAt: Long
+    val finishedAt: Long,
+    @ColumnInfo(defaultValue = "''") val notes: String = ""
 )

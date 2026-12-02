@@ -2,7 +2,14 @@ package com.example.fittrack.ui.plans
 
 import com.example.fittrack.ui.components.FitTrackButton
 import com.example.fittrack.ui.components.FitTrackOutlinedButton
+import com.example.fittrack.ui.components.FitTrackTextButton
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +41,19 @@ import com.example.fittrack.ui.components.EmptyState
 @Composable
 fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreatePlan: () -> Unit) {
     val data by viewModel.data.collectAsStateWithLifecycle()
+    val backup by viewModel.backupState.collectAsStateWithLifecycle()
+    var documentPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val exportDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        documentPickerOpen = false
+        uri?.let(viewModel::exportPlans)
+    }
+    val importDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        documentPickerOpen = false
+        uri?.let(viewModel::importPlans)
+    }
+    val backupBusy = documentPickerOpen || backup == PlanBackupState.Loading
     val plans = data.plans
     var query by rememberSaveable { mutableStateOf("") }
     val visiblePlans = plans.filter { it.name.contains(query.trim(), ignoreCase = true) }
@@ -41,6 +61,30 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { ScreenHeading("Make room for progress", "Your", "plans.") }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FitTrackOutlinedButton(
+                        onClick = {
+                            documentPickerOpen = true
+                            exportDocument.launch("fittrack_plans.json")
+                        },
+                        enabled = !backupBusy,
+                        modifier = Modifier.weight(1f)
+                    ) { Text(stringResource(R.string.plan_backup_export)) }
+                    FitTrackOutlinedButton(
+                        onClick = {
+                            documentPickerOpen = true
+                            importDocument.launch(arrayOf("application/json", "text/json", "application/octet-stream"))
+                        },
+                        enabled = !backupBusy,
+                        modifier = Modifier.weight(1f)
+                    ) { Text(stringResource(R.string.plan_backup_import)) }
+                }
+            }
+            if (backup != PlanBackupState.Idle) {
+                item { PlanBackupFeedback(backup, viewModel::dismissBackupFeedback) }
+            }
+
             item {
                 OutlinedTextField(value = query, onValueChange = { query = it },
                     label = { Text(stringResource(R.string.search_plans)) }, singleLine = true,
@@ -56,7 +100,7 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
                 EmptyState(stringResource(R.string.no_matching_plans), "Try a different plan name.", Icons.Outlined.Search)
             }
             itemsIndexed(visiblePlans, key = { _, plan -> plan.id }) { index, plan ->
-                Card(onClick = { onOpenPlan(plan.id) }, modifier = Modifier.fillMaxWidth().animateItem(),
+                Card(onClick = { onOpenPlan(plan.id) }, enabled = !backupBusy, modifier = Modifier.fillMaxWidth().animateItem(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -72,9 +116,39 @@ fun PlansScreen(viewModel: PlansViewModel, onOpenPlan: (String) -> Unit, onCreat
                 }
             }
         }
-        FloatingActionButton(onClick = onCreatePlan, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).size(56.dp)
-            .testTag("create_plan_fab"), containerColor = MaterialTheme.colorScheme.primary) {
+        FloatingActionButton(onClick = { if (!backupBusy) onCreatePlan() }, modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp).size(56.dp)
+            .testTag("create_plan_fab").then(if (backupBusy) Modifier.semantics { disabled() } else Modifier), containerColor = MaterialTheme.colorScheme.primary) {
             Icon(Icons.Outlined.Add, stringResource(R.string.create_plan))
+        }
+    }
+}
+
+@Composable
+private fun PlanBackupFeedback(state: PlanBackupState, onDismiss: () -> Unit) {
+    val message = when (state) {
+        PlanBackupState.Idle -> return
+        PlanBackupState.Loading -> stringResource(R.string.plan_backup_working)
+        is PlanBackupState.ExportSuccess ->
+            pluralStringResource(R.plurals.plan_backup_exported, state.count, state.count)
+        is PlanBackupState.ImportSuccess ->
+            pluralStringResource(R.plurals.plan_backup_imported, state.count, state.count)
+        is PlanBackupState.Error -> stringResource(state.message)
+    }
+    val error = state is PlanBackupState.Error
+    Card(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        colors = if (error) CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer
+        ) else CardDefaults.cardColors()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(message)
+            if (state == PlanBackupState.Loading) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                FitTrackTextButton(onClick = onDismiss) { Text(stringResource(R.string.plan_backup_dismiss)) }
+            }
         }
     }
 }

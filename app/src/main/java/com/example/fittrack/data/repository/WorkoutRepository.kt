@@ -1,6 +1,7 @@
 package com.example.fittrack.data.repository
 
 import com.example.fittrack.data.DemoData
+import com.example.fittrack.data.backup.PlanBackup
 import com.example.fittrack.data.model.CompletedSet
 import com.example.fittrack.data.model.CatalogExercise
 import com.example.fittrack.data.model.Exercise
@@ -37,7 +38,7 @@ class WorkoutRepository(private val storage: WorkoutStorage? = null) {
     ))
     val data: StateFlow<WorkoutData> = _data.asStateFlow()
 
-    suspend fun observeStorage() {
+    suspend fun observeStorage(onLoadFailure: (Exception) -> Unit = {}) {
         val local = storage ?: return
         _data.value = _data.value.copy(isLoading = true, storageError = false)
         try {
@@ -48,13 +49,18 @@ class WorkoutRepository(private val storage: WorkoutStorage? = null) {
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             _data.value = _data.value.copy(isLoading = false, storageError = true)
+            onLoadFailure(error)
         }
     }
 
     private suspend fun refreshStoredData() {
         val saved = storage?.read() ?: return
+        publishStoredData(saved)
+    }
+
+    private fun publishStoredData(saved: StoredWorkouts) {
         _data.value = _data.value.copy(plans = saved.plans, sessions = saved.sessions, exercises = saved.exercises,
             isLoading = false, storageError = false)
     }
@@ -78,6 +84,25 @@ class WorkoutRepository(private val storage: WorkoutStorage? = null) {
         val current = _data.value
         _data.value = current.copy(plans = current.plans + plan)
         plan
+    }
+
+    suspend fun importPlans(backup: PlanBackup): Int {
+        backup.validate()
+        return changePlan {
+            val local = checkNotNull(storage) { "Persistent workout storage is unavailable" }
+            val current = _data.value
+            check(!current.isLoading && !current.storageError) { "Database is unavailable" }
+            if (backup.plans.isEmpty()) return@changePlan 0
+
+            val usedIds = (current.plans + backup.plans).mapTo(mutableSetOf()) { it.id }
+            val copies = backup.plans.map { original ->
+                var id: String
+                do { id = UUID.randomUUID().toString() } while (!usedIds.add(id))
+                original.copy(id = id)
+            }
+            publishStoredData(local.importPlans(copies, backup.exerciseMetadata))
+            copies.size
+        }
     }
 
     suspend fun editPlan(planId: String, name: String, dayOfWeek: Int): Boolean = changePlan {

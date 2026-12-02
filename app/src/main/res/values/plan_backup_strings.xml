@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_backup_export_invalid">The saved plans contain invalid or incomplete exercise data.</string>
+    <string name="plan_backup_invalid_json">This file does not contain a valid FitTrack plan backup.</string>
+    <string name="plan_backup_unsupported_version">This FitTrack backup version is unsupported.</string>
+    <string name="plan_backup_not_found">The selected file is unavailable.</string>
+    <string name="plan_backup_permission_denied">FitTrack could not access the selected file.</string>
+    <string name="plan_backup_too_large">This backup exceeds the 2 MiB file limit.</string>
+    <string name="plan_backup_empty_file">The selected backup file is empty.</string>
+    <string name="plan_backup_read_failed">Could not read the backup file.</string>
+    <string name="plan_backup_write_failed">Could not write the backup file.</string>
+    <string name="plan_backup_database_failed">Could not save the imported plans to the database.</string>
+    <string name="plan_backup_metadata_conflict">An imported exercise has the same ID as a saved exercise with different details.</string>
+    <string name="plan_backup_export">Export Plans</string>
+    <string name="plan_backup_import">Import Plans</string>
+    <string name="plan_backup_working">Working on plan backup…</string>
+    <string name="plan_backup_dismiss">Dismiss</string>
+    <plurals name="plan_backup_exported">
+        <item quantity="one">Exported %1$d workout plan.</item>
+        <item quantity="other">Exported %1$d workout plans.</item>
+    </plurals>
+    <plurals name="plan_backup_imported">
+        <item quantity="one">Imported %1$d workout plan.</item>
+        <item quantity="other">Imported %1$d workout plans.</item>
+    </plurals>
+</resources>

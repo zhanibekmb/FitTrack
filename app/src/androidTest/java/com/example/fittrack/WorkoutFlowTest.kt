@@ -45,6 +45,7 @@ class WorkoutFlowTest {
             FitTrackContainer.repository.data.value.plans.none { it.name == renamedName }
         }
         compose.onNodeWithText(renamedName, ignoreCase = true).assertDoesNotExist()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
         compose.onNodeWithText("Push Day").assertExists()
     }
 
@@ -52,7 +53,8 @@ class WorkoutFlowTest {
     fun recordWorkoutAndSeeRealHistoryAndProgressInEnglish() {
         assertEquals("en", compose.activity.resources.configuration.locales[0].language)
         compose.onNodeWithTag("tab_plans").performClick()
-        compose.onNodeWithText("Push Day").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
+            compose.onNodeWithText("Push Day").performClick()
         compose.onNodeWithText("Start Workout").performClick()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Set 1 completed"))
         compose.onAllNodesWithContentDescription("Set 1 completed").onFirst().performClick()

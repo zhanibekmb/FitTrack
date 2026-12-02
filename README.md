@@ -16,6 +16,7 @@ Screenshots are captured from the Android app using example workout records.
 
 - Home dashboard with today's routine, training days, and statistics from saved results.
 - Bottom navigation for Home, Plans, History, and Settings, with each tab retaining its state.
+- JSON plan export and import through the Android document picker. Imports create new plan IDs and preserve existing plans.
 - Searchable workout plans, day badges, exercise targets, and a floating create button.
 - Set-by-set weight and repetition entry, previous results, and additional sets.
 - Animated set progress and a circular rest timer with presets, a custom duration, pause, reset, and skip.
@@ -57,7 +58,7 @@ Start a routine from Home or Plans. Enter actual weights and repetitions, then c
 
 Rest starts after a completed set. Choose 60, 90, or 120 seconds, or enter a custom duration from 1 to 3600 seconds. Back keeps the active workout available through Resume Workout. Finish saves only checked sets in one transaction. Failed saves leave the workout available for retry; repeated Finish actions do not duplicate records.
 
-Deleting a plan keeps its finished sessions. Session names are historical snapshots. The v1-to-v2 Room migration adds API exercise metadata without removing existing records.
+Deleting a plan keeps its finished sessions. Session names are historical snapshots. Room migrations preserve existing records: v1-to-v2 adds API exercise metadata; v2-to-v3 adds session notes and saved exercise names.
 
 Active workout drafts and the timer survive rotation in the ViewModel. They are cleared after process death; plans and completed results remain in Room. To check a real process restart, install the app and test APKs and run:
 

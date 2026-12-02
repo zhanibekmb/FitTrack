@@ -3,6 +3,7 @@ package com.example.fittrack
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import com.example.fittrack.data.repository.FitTrackContainer
 import org.junit.Before
 import org.junit.Rule
@@ -21,10 +22,16 @@ class DesignFlowTest {
                 .assertWidthIsAtLeast(48.dp).performClick().assertIsSelected()
         }
         compose.onNodeWithTag("tab_plans").performClick()
+        compose.onNodeWithText("Export Plans").performScrollTo().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText("Import Plans").performScrollTo().assertHeightIsAtLeast(48.dp)
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasSetTextAction())
         compose.onNode(hasSetTextAction()).performTextInput("Push")
-        compose.onNodeWithText("Push Day").assertIsDisplayed()
+        closeSoftKeyboard()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
+        compose.onNodeWithText("Push Day").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("tab_history").performClick()
         compose.onNodeWithTag("tab_plans").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasSetTextAction())
         compose.onNode(hasSetTextAction()).assertTextContains("Push")
         compose.onNodeWithTag("create_plan_fab").assertHeightIsAtLeast(48.dp)
             .assertWidthIsAtLeast(48.dp).performClick()
@@ -38,6 +45,7 @@ class DesignFlowTest {
         compose.onNodeWithText("Save").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
         compose.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("tab_plans").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
         compose.onNodeWithText("Push Day").performClick()
         compose.onNodeWithText("Start Workout").performScrollTo().performClick()
         try {

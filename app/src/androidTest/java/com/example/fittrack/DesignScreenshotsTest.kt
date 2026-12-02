@@ -38,6 +38,7 @@ class DesignScreenshotsTest {
             selectTheme("Light theme")
             tab("home"); capture("home-light")
             tab("plans"); capture("plans-light")
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
             compose.onNodeWithText("Push Day").performClick()
             capture("plan-light")
             compose.onNodeWithText("Start Workout").performScrollTo().performClick()
