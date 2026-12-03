@@ -27,7 +27,7 @@ fun ExerciseProgressScreen(exerciseId: String, viewModel: HistoryViewModel) {
             EmptyState(stringResource(R.string.no_exercise_results), stringResource(R.string.no_history_hint))
         } else {
             item {
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.best_weight, weights.maxOrNull() ?: 0.0),
                             style = MaterialTheme.typography.titleMedium)
@@ -37,7 +37,7 @@ fun ExerciseProgressScreen(exerciseId: String, viewModel: HistoryViewModel) {
             }
             item { Text(stringResource(R.string.result_history), style = MaterialTheme.typography.titleLarge) }
             items(results.asReversed(), key = { it.session.id }) { (session, sets) ->
-                Card(Modifier.fillMaxWidth()) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(formatWorkoutDate(session.finishedAt ?: session.startedAt),
                             style = MaterialTheme.typography.labelLarge)

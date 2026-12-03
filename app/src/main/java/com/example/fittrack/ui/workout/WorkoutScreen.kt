@@ -1,9 +1,15 @@
 package com.example.fittrack.ui.workout
 
+import com.example.fittrack.ui.components.FitTrackButton
+import com.example.fittrack.ui.components.FitTrackTextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import com.example.fittrack.ui.components.ScreenHeading
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -17,6 +23,9 @@ fun WorkoutScreen(planId: String, viewModel: WorkoutViewModel, onFinished: () ->
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val timerState by viewModel.restTimer.collectAsStateWithLifecycle()
     val saving by viewModel.saving.collectAsStateWithLifecycle()
+    val setProgress by animateFloatAsState(
+        targetValue = if (uiState.totalSets == 0) 0f else uiState.completedSets.toFloat() / uiState.totalSets,
+        animationSpec = tween(250), label = "completed sets")
     var confirmFinish by rememberSaveable(uiState.sessionId) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(uiState.sessionId) { mutableStateOf(false) }
     LazyColumn(
@@ -37,11 +46,12 @@ fun WorkoutScreen(planId: String, viewModel: WorkoutViewModel, onFinished: () ->
         }
         if (uiState.planId == planId) {
             item {
-                Text(uiState.planName, style = MaterialTheme.typography.titleLarge)
+                ScreenHeading("Active workout", uiState.planName)
+                Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.workout_set_count, uiState.completedSets, uiState.totalSets))
                 LinearProgressIndicator(
-                    progress = { if (uiState.totalSets == 0) 0f else uiState.completedSets.toFloat() / uiState.totalSets },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    progress = { setProgress },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(6.dp)
                 )
             }
             item {
@@ -62,17 +72,17 @@ fun WorkoutScreen(planId: String, viewModel: WorkoutViewModel, onFinished: () ->
                     if (uiState.message == WorkoutMessage.EMPTY_WORKOUT) {
                         Text(stringResource(R.string.workout_empty_finish), color = MaterialTheme.colorScheme.error)
                     }
-                    Button(onClick = {
+                    FitTrackButton(onClick = {
                         if (uiState.completedSets == 0) viewModel.finishWorkout(planId, onFinished) else confirmFinish = true
                     }, enabled = !saving, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.finish_workout)) }
                     if (saving) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = { confirmDiscard = true }, enabled = !saving) { Text(stringResource(R.string.discard_workout)) }
+                    FitTrackTextButton(onClick = { confirmDiscard = true }, enabled = !saving) { Text(stringResource(R.string.discard_workout)) }
                 }
             }
         } else if (uiState.sessionId == null) {
             item {
                 Text(stringResource(R.string.workout_recovery))
-                Button(onClick = { viewModel.startWorkout(planId) }) { Text(stringResource(R.string.start_workout)) }
+                FitTrackButton(onClick = { viewModel.startWorkout(planId) }) { Text(stringResource(R.string.start_workout)) }
             }
         } else {
             item { Text(stringResource(R.string.workout_conflict)) }
@@ -83,23 +93,23 @@ fun WorkoutScreen(planId: String, viewModel: WorkoutViewModel, onFinished: () ->
         title = { Text(stringResource(R.string.finish_workout)) },
         text = { Text(stringResource(R.string.finish_workout_question, uiState.completedSets, uiState.totalSets)) },
         confirmButton = {
-            TextButton(onClick = {
+            FitTrackTextButton(onClick = {
                 confirmFinish = false
                 viewModel.finishWorkout(planId, onFinished)
             }) { Text(stringResource(R.string.finish_workout)) }
         },
-        dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { FitTrackTextButton(onClick = { confirmFinish = false }) { Text(stringResource(R.string.cancel)) } }
     )
     if (confirmDiscard && uiState.planId == planId) AlertDialog(
         onDismissRequest = { confirmDiscard = false },
         title = { Text(stringResource(R.string.discard_workout)) },
         text = { Text(stringResource(R.string.discard_workout_question)) },
         confirmButton = {
-            TextButton(onClick = {
+            FitTrackTextButton(onClick = {
                 confirmDiscard = false
                 if (viewModel.discardWorkout(planId)) onFinished()
             }) { Text(stringResource(R.string.discard_workout)) }
         },
-        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { FitTrackTextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.cancel)) } }
     )
 }

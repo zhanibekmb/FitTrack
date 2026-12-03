@@ -18,38 +18,43 @@ class WorkoutFlowTest {
 
     @Test
     fun createEditAndDeleteAPlan() {
-        compose.onNodeWithText("Workout Plans").performScrollTo().performClick()
-        compose.onNodeWithText("Create plan", ignoreCase = true).performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("Defense Test Plan")
+        val initialName = "Test Plan ${System.nanoTime()}"
+        val renamedName = "$initialName Updated"
+        compose.onNodeWithTag("tab_plans").performClick()
+        compose.onNodeWithTag("create_plan_fab").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(initialName)
         compose.onNode(hasClickAction() and hasText("Create plan", ignoreCase = true)).performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
-            FitTrackContainer.repository.data.value.plans.any { it.name == "Defense Test Plan" }
+            FitTrackContainer.repository.data.value.plans.any { it.name == initialName }
         }
 
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Edit plan"))
         compose.onNodeWithText("Edit plan").performClick()
-        compose.onNode(hasSetTextAction()).performTextReplacement("Renamed Defense Plan")
+        compose.onNode(hasSetTextAction()).performTextReplacement(renamedName)
         compose.onNodeWithText("Save").performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
-            FitTrackContainer.repository.data.value.plans.any { it.name == "Renamed Defense Plan" }
+            FitTrackContainer.repository.data.value.plans.any { it.name == renamedName }
         }
-        compose.onNodeWithText("Renamed Defense Plan").assertExists()
+        compose.onNode(hasScrollToNodeAction()).performScrollToIndex(0)
+        compose.onNodeWithText(renamedName, ignoreCase = true).assertExists()
 
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Delete plan"))
         compose.onNodeWithText("Delete plan").performClick()
         compose.onNode(hasClickAction() and hasText("Delete plan") and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(timeoutMillis = 10_000) {
-            FitTrackContainer.repository.data.value.plans.none { it.name == "Renamed Defense Plan" }
+            FitTrackContainer.repository.data.value.plans.none { it.name == renamedName }
         }
-        compose.onNodeWithText("Renamed Defense Plan").assertDoesNotExist()
+        compose.onNodeWithText(renamedName, ignoreCase = true).assertDoesNotExist()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
         compose.onNodeWithText("Push Day").assertExists()
     }
 
     @Test
     fun recordWorkoutAndSeeRealHistoryAndProgressInEnglish() {
         assertEquals("en", compose.activity.resources.configuration.locales[0].language)
-        compose.onNodeWithText("Workout Plans").performScrollTo().performClick()
-        compose.onNodeWithText("Push Day").performClick()
+        compose.onNodeWithTag("tab_plans").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Push Day"))
+            compose.onNodeWithText("Push Day").performClick()
         compose.onNodeWithText("Start Workout").performClick()
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Set 1 completed"))
         compose.onAllNodesWithContentDescription("Set 1 completed").onFirst().performClick()
@@ -57,8 +62,10 @@ class WorkoutFlowTest {
         compose.onNodeWithText("Finish Workout").performClick()
         compose.onNode(hasText("Finish Workout") and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(timeoutMillis = 10_000) { FitTrackContainer.repository.data.value.activeSession == null }
-        compose.onNodeWithText("Workout History").performScrollTo().performClick()
+        compose.onNodeWithTag("tab_history").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Dumbbell Bench Press"))
         compose.onAllNodesWithText("Dumbbell Bench Press").onFirst().assertExists()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("View progress"))
         compose.onNodeWithText("View progress").performClick()
         compose.onNodeWithText("Exercise Progress").assertIsDisplayed()
         val weights = FitTrackContainer.repository.data.value.sessions.sortedBy { it.finishedAt }

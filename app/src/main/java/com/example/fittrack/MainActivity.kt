@@ -1,6 +1,7 @@
 package com.example.fittrack
 
 import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
@@ -8,6 +9,7 @@ import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
@@ -32,8 +34,18 @@ class MainActivity : ComponentActivity()     {
     private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         FitTrackContainer.initialize(applicationContext)
+        splashScreen.setKeepOnScreenCondition {
+            settingsViewModel.uiState.value.isLoading || FitTrackContainer.repository.data.value.isLoading
+        }
+        splashScreen.setOnExitAnimationListener { splash ->
+            splash.remove()
+            val mode = settingsViewModel.uiState.value.themeMode
+            val systemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            updateSystemBars(mode == ThemeMode.DARK || (mode == ThemeMode.SYSTEM && systemDark))
+        }
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -44,14 +56,22 @@ class MainActivity : ComponentActivity()     {
                     ThemeMode.DARK -> true
                 }
                 SideEffect {
-                    val systemBars = WindowCompat.getInsetsController(window, window.decorView)
-                    systemBars.isAppearanceLightStatusBars = !darkTheme
-                    systemBars.isAppearanceLightNavigationBars = !darkTheme
+                    updateSystemBars(darkTheme)
                 }
                 FitTrackTheme(darkTheme = darkTheme) {
                     FitTrackNavGraph(settings, settingsViewModel)
                 }
             }
+        }
+    }
+
+    private fun updateSystemBars(darkTheme: Boolean) {
+        val transparent = android.graphics.Color.TRANSPARENT
+        val style = if (darkTheme) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !darkTheme
+            isAppearanceLightNavigationBars = !darkTheme
         }
     }
 }

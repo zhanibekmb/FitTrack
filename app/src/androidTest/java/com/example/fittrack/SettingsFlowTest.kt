@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,7 +34,7 @@ class SettingsFlowTest {
             selectTheme("Dark theme")
             assertLightSystemBars(expected = false)
 
-            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithTag("tab_home").performClick()
             assertLightSystemBars(expected = false)
             compose.activityRule.scenario.recreate()
             openSettings()
@@ -51,12 +52,12 @@ class SettingsFlowTest {
     }
 
     private fun openSettings() {
-        compose.onNodeWithText("Settings").performScrollTo().performClick()
+        compose.onNodeWithTag("tab_settings").performClick()
     }
 
     private fun selectTheme(label: String) {
         val option = compose.onNodeWithText(label)
-        option.performClick()
+        option.performScrollTo().performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             val nodes = compose.onAllNodes(hasText(label) and
                 isSelected())

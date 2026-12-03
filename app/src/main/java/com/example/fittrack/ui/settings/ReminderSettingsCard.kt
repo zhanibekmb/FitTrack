@@ -1,5 +1,7 @@
 package com.example.fittrack.ui.settings
 
+import com.example.fittrack.ui.components.FitTrackTextButton
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -20,13 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -110,7 +112,7 @@ fun ReminderSettingsCard(
     Column(modifier) {
         Text(stringResource(R.string.reminder_section), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
-        Card(Modifier.fillMaxWidth()) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
             Row(
                 modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp)
                     .toggleable(
@@ -152,7 +154,7 @@ fun ReminderSettingsCard(
                 )
             }
             HorizontalDivider()
-            TextButton(
+            FitTrackTextButton(
                 onClick = {
                     runWithPermission(PendingAction.TEST) {
                         onSendTest()
@@ -175,7 +177,7 @@ fun ReminderSettingsCard(
                 stringResource(R.string.reminder_notifications_blocked),
                 color = MaterialTheme.colorScheme.error
             )
-            TextButton(onClick = { openNotificationSettings(context) }) {
+            FitTrackTextButton(onClick = { openNotificationSettings(context) }) {
                 Text(stringResource(R.string.reminder_open_settings))
             }
         }
@@ -196,13 +198,13 @@ fun ReminderSettingsCard(
             title = { Text(stringResource(R.string.reminder_pick_time)) },
             text = { TimePicker(state = pickerState) },
             confirmButton = {
-                TextButton(onClick = {
+                FitTrackTextButton(onClick = {
                     onTimeChange(pickerState.hour, pickerState.minute)
                     showTimePicker = false
                 }) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.cancel)) }
+                FitTrackTextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
