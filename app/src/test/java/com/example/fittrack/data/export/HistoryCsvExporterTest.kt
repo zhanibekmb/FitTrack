@@ -63,4 +63,32 @@ class HistoryCsvExporterTest {
             output.toString(Charsets.UTF_8.name())
         )
     }
+
+    @Test
+    fun buildWorkoutSessionsCsv_usesExerciseNamesAndKeepsExerciseSetsTogether() {
+        val session = WorkoutSession(
+            id = "s1",
+            planId = "push-day",
+            startedAt = 0L,
+            finishedAt = 60_000L,
+            completedSets = listOf(
+                CompletedSet("db-bench", 1, 15.0, 12),
+                CompletedSet("triceps", 1, 10.0, 12),
+                CompletedSet("db-bench", 2, 15.0, 10)
+            ),
+            planName = "Push Day"
+        )
+        val names = mapOf("db-bench" to "Dumbbell Bench Press")
+
+        val lines = exporter.buildWorkoutSessionsCsv(listOf(session), names).trim().lines()
+
+        assertEquals(
+            listOf(
+                "1970-01-01 00:01,Push Day,Dumbbell Bench Press,1,15.0,12",
+                "1970-01-01 00:01,Push Day,Dumbbell Bench Press,2,15.0,10",
+                "1970-01-01 00:01,Push Day,triceps,1,10.0,12" // Unknown id is kept as a fallback.
+            ),
+            lines.drop(1)
+        )
+    }
 }
