@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_export_title">Export history</string>
+    <string name="history_export_hint">Save finished workouts as a CSV file for Excel or Google Sheets, or send it to another app.</string>
+    <string name="history_export_csv">Export CSV</string>
+    <string name="history_share_csv">Share CSV</string>
+    <string name="history_share_preparing">Preparing…</string>
+    <string name="history_share_title">Share workout history</string>
+    <string name="history_share_failed">Couldn’t share the CSV file.</string>
+</resources>
